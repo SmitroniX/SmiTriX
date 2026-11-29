@@ -327,8 +327,8 @@ enum HealthBridge {
     }
     var metadata: [String: Any] = [HKMetadataKeyWasUserEntered: args["manual"] as? Bool ?? false]
     if !id.isEmpty { metadata[HKMetadataKeyExternalUUID] = id }
-    if let title = args["title"] as? String, !title.isEmpty { metadata["GymManeTitle"] = title }
-    if let notes = args["notes"] as? String, !notes.isEmpty { metadata["GymManeNotes"] = notes }
+    if let title = args["title"] as? String, !title.isEmpty { metadata["SmiTriXTitle"] = title }
+    if let notes = args["notes"] as? String, !notes.isEmpty { metadata["SmiTriXNotes"] = notes }
 
     let configuration = HKWorkoutConfiguration()
     configuration.activityType = activity(args["type"] as? String ?? "")

@@ -362,7 +362,7 @@ extension AuthL10n on AppLocalizations {
   String get authGoogle => 'Google';
   String get authApple => 'Apple';
   String get aboutLicenseFooter =>
-      '© 2026 Asmit Jogdand (SmitroniX) · GNU GPL v3.0\nBased on GymMane by InlitX (GPL v3.0)';
+      '© 2026 Asmit Jogdand (SmitroniX) · SmiTriX · GNU GPL v3.0';
 
   String get authSectionTitle => _es ? 'CUENTA Y NUBE' : 'ACCOUNT & CLOUD SYNC';
   String get authAdminBadge => 'ADMIN';

@@ -82,7 +82,7 @@ class _AwardCelebrationState extends State<AwardCelebration> with TickerProvider
           final stamp = DateTime.now().millisecondsSinceEpoch;
           final ok = await saveImageToGallery(
             data.buffer.asUint8List(),
-            'gymmane-${widget.id.name}-$stamp.png',
+            'smitrix-${widget.id.name}-$stamp.png',
           );
           if (ok) message = t.awardSaved;
         }

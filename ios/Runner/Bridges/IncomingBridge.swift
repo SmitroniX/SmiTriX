@@ -2,7 +2,7 @@ import Flutter
 import UIKit
 
 enum IncomingBridge {
-  static let startWorkoutType = "com.gymmane.app.start"
+  static let startWorkoutType = "com.smitrix.app.start"
 
   private static var incoming: FlutterMethodChannel?
   private static var openChannel: FlutterMethodChannel?

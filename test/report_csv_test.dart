@@ -184,8 +184,8 @@ void main() {
       () => shareReport(report, csv: {ReportSection.weighIns, ReportSection.sessions}),
     );
     expect(paths, [
-      'gymmane-weigh-ins-2026-11-09_2026-11-09.csv',
-      'gymmane-sessions-2026-11-09_2026-11-09.csv',
+      'smitrix-weigh-ins-2026-11-09_2026-11-09.csv',
+      'smitrix-sessions-2026-11-09_2026-11-09.csv',
     ]);
   });
 
@@ -237,7 +237,7 @@ void main() {
       }),
     );
     expect(find.byType(AppSheet), findsNothing);
-    expect(paths!.single, startsWith('gymmane-supplements-'));
+    expect(paths!.single, startsWith('smitrix-supplements-'));
     await tester.pumpAndSettle();
   });
 }

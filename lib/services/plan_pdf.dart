@@ -45,7 +45,7 @@ Future<void> sharePlanPdf(List<Routine> routines, {bool week = false}) async {
     final bytes = await buildPlanPdf(routines, week: week);
     final name = week ? 'plan' : _slug(fit.routineTitle(routines.first));
     final title = week ? sentenceCase(t.weeklyPlan) : fit.routineTitle(routines.first);
-    await shareFile('gymmane-${name.isEmpty ? 'plan' : name}.pdf', bytes, mime: 'application/pdf', subject: title);
+    await shareFile('smitrix-${name.isEmpty ? 'plan' : name}.pdf', bytes, mime: 'application/pdf', subject: title);
   } catch (_) {}
 }
 

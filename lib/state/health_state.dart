@@ -46,7 +46,7 @@ mixin HealthState on FitCore {
     }
   }
 
-  static String healthWorkoutId(LoggedSession s) => 'gymmane-${s.date.millisecondsSinceEpoch}';
+  static String healthWorkoutId(LoggedSession s) => 'smitrix-${s.date.millisecondsSinceEpoch}';
 
   String healthWorkoutType(LoggedSession s) {
     if (s.exercises.isEmpty || s.exercises.any((e) => countsForMuscles(e.id))) return 'strength';

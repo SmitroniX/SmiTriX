@@ -17,7 +17,7 @@ enum DeviceBridge {
           result(Double(UIScreen.main.maximumFramesPerSecond))
         case "groupDir":
           result(FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: "group.com.gymmane.app")?.path)
+            .containerURL(forSecurityApplicationGroupIdentifier: "group.com.smitrix.app")?.path)
         case "setHighRefresh":
           result(nil)
         default:

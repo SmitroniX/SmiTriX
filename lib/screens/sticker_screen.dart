@@ -108,13 +108,13 @@ class _StickerEditorState extends State<StickerEditor> {
 
   Future<void> _share() => _run((png) async {
         final dir = await getTemporaryDirectory();
-        final file = File('${dir.path}/gymmane-sticker.png');
+        final file = File('${dir.path}/smitrix-sticker.png');
         await file.writeAsBytes(png, flush: true);
         await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: 'SmiTriX'));
       });
 
   Future<void> _save() => _run((png) async {
-        final ok = await saveImageToGallery(png, 'gymmane-${DateTime.now().millisecondsSinceEpoch}.png');
+        final ok = await saveImageToGallery(png, 'smitrix-${DateTime.now().millisecondsSinceEpoch}.png');
         if (!ok) throw StateError('save');
         HapticFeedback.lightImpact();
         if (mounted) {

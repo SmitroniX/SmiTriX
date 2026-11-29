@@ -16,4 +16,4 @@
 ## License & Attribution
 SmiTriX is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
-Based on [GymMane](https://github.com/InlitX/GymMane) by **InlitX** (GPL-3.0), modified and rebranded to **SmiTriX** by **Asmit Jogdand (SmitroniX)** with Firebase account authentication and cloud sync.
+Based on [SmiTriX](https://github.com/SmitroniX/SmiTriX) by **SmitroniX** (GPL-3.0), modified and rebranded to **SmiTriX** by **Asmit Jogdand (SmitroniX)** with Firebase account authentication and cloud sync.

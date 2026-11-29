@@ -6,7 +6,7 @@
 "widget_body_desc" = "最近 7 天练到的肌群。";
 "widget_today_name" = "今天";
 "widget_today_desc" = "今天的训练是否已完成。";
-"widget_open_app" = "打开一次 GymMane 即可填充此小组件";
+"widget_open_app" = "打开一次 SmiTriX 即可填充此小组件";
 "widget_week_name" = "本周";
 "widget_week_desc" = "本周训练过的日子和每周目标。";
 "widget_water_name" = "Water";

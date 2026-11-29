@@ -156,7 +156,7 @@ void main() {
           expect(pages, greaterThan(2), reason: kind.name);
         }
       }
-      expect(reportFileStem(range(7), ReportKind.nutrition), startsWith('gymmane-nutrition-'));
+      expect(reportFileStem(range(7), ReportKind.nutrition), startsWith('smitrix-nutrition-'));
       await tester.pump(const Duration(seconds: 5));
     });
   });

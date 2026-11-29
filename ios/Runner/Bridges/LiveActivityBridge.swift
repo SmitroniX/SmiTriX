@@ -37,7 +37,7 @@ enum LiveWorkoutActivity {
 
   static func update(_ args: [String: Any]) async {
     let state = WorkoutActivityAttributes.ContentState(
-      exercise: args["exercise"] as? String ?? "GymMane",
+      exercise: args["exercise"] as? String ?? "SmiTriX",
       detail: args["detail"] as? String ?? "",
       index: args["index"] as? Int ?? 0,
       total: args["total"] as? Int ?? 0,

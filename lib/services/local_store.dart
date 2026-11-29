@@ -12,6 +12,7 @@ class Store {
 
   static const _key = 'gymmane_v1';
   SharedPreferences? _prefs;
+  void Function(String rawJson)? onLocalSaved;
 
   Future<void> init() async {
     final person = ServerLink.person;
@@ -56,6 +57,7 @@ class Store {
         return;
       }
       await _prefs?.setString(_key, text);
+      onLocalSaved?.call(text);
     } catch (e) {
       debugPrint('Store.save failed: $e');
     }

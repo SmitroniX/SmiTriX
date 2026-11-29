@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -112,7 +113,16 @@ class AuthService extends ChangeNotifier {
   AuthUser? _user;
   DateTime? _lastSyncAt;
   bool _busy = false;
+  bool _signingIn = false;
   SharedPreferences? _prefs;
+  Timer? _autoSyncTimer;
+  String? _pendingRawSync;
+  bool _suppressAutoSync = false;
+
+  /// Wired by main.dart so AuthService can automatically restore and back up FitState
+  /// during sign-in, background edits, and sign-out before LoginScreen unmounts.
+  Map<String, dynamic> Function()? onReadLocalState;
+  void Function(Map<String, dynamic>? cloudData, AuthUser user)? onApplyCloudState;
 
   @visibleForTesting
   bool? forceRequireLoginForTest;
@@ -138,8 +148,10 @@ class AuthService extends ChangeNotifier {
   }
 
   /// Login is strictly for the native mobile app — NEVER on web or live demo.
+  /// While `_signingIn` is true (restoring cloud profile & workouts), keep LoginScreen mounted.
   bool get requiresLogin {
     if (kIsWeb || kWebDemo) return false;
+    if (_signingIn) return true;
     if (forceRequireLoginForTest != null) {
       return forceRequireLoginForTest! && _user == null;
     }
@@ -170,7 +182,7 @@ class AuthService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _saveUser(AuthUser? next) async {
+  Future<void> _saveUser(AuthUser? next, {bool notify = true}) async {
     _user = next;
     try {
       _prefs ??= await SharedPreferences.getInstance();
@@ -180,13 +192,56 @@ class AuthService extends ChangeNotifier {
         await _prefs?.setString(_prefsKey, jsonEncode(next.toJson()));
       }
     } catch (_) {}
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   void _setBusy(bool value) {
     if (_busy == value) return;
     _busy = value;
     notifyListeners();
+  }
+
+  /// Completes sign-in by pulling and applying the user's cloud profile & workout data
+  /// BEFORE flipping `_signingIn` to false and unmounting LoginScreen.
+  Future<void> _completeSignIn(AuthUser next, {required bool pullCloud}) async {
+    _signingIn = true;
+    await _saveUser(next, notify: false);
+    try {
+      Map<String, dynamic>? restored;
+      if (pullCloud) {
+        final pulled = await pullCloudBackup(silent: true);
+        if (pulled.data != null && pulled.data!.isNotEmpty) {
+          restored = pulled.data;
+        }
+      }
+      _suppressAutoSync = true;
+      try {
+        onApplyCloudState?.call(restored, next);
+      } finally {
+        _suppressAutoSync = false;
+      }
+      if (restored == null && onReadLocalState != null) {
+        unawaited(pushCloudBackup(onReadLocalState!(), silent: true));
+      }
+    } finally {
+      _signingIn = false;
+      notifyListeners();
+    }
+  }
+
+  /// Schedules a debounced background cloud backup whenever local state is saved.
+  void scheduleAutoSyncRaw(String rawJson) {
+    if (kIsWeb || _suppressAutoSync || _signingIn || !isSignedIn || !isConfigured) return;
+    if (_isTestEnv && forceRequireLoginForTest == null) return;
+    _pendingRawSync = rawJson;
+    _autoSyncTimer?.cancel();
+    _autoSyncTimer = Timer(const Duration(seconds: 2), () {
+      final raw = _pendingRawSync;
+      _pendingRawSync = null;
+      if (raw != null && raw.isNotEmpty && isSignedIn) {
+        unawaited(pushCloudBackupRaw(raw, silent: true));
+      }
+    });
   }
 
   Future<String?> signIn(String email, String password) async {
@@ -217,14 +272,17 @@ class AuthService extends ChangeNotifier {
         return friendlyError(_extractErrorCode(body, reply.status));
       }
       final expiresSec = int.tryParse('${body['expiresIn'] ?? '3600'}') ?? 3600;
-      await _saveUser(AuthUser(
-        uid: '${body['localId'] ?? ''}',
-        email: '${body['email'] ?? trimmed}',
-        displayName: '${body['displayName'] ?? ''}',
-        idToken: '${body['idToken'] ?? ''}',
-        refreshToken: '${body['refreshToken'] ?? ''}',
-        expiresAtMs: DateTime.now().millisecondsSinceEpoch + expiresSec * 1000,
-      ));
+      await _completeSignIn(
+        AuthUser(
+          uid: '${body['localId'] ?? ''}',
+          email: '${body['email'] ?? trimmed}',
+          displayName: '${body['displayName'] ?? ''}',
+          idToken: '${body['idToken'] ?? ''}',
+          refreshToken: '${body['refreshToken'] ?? ''}',
+          expiresAtMs: DateTime.now().millisecondsSinceEpoch + expiresSec * 1000,
+        ),
+        pullCloud: true,
+      );
       return null;
     } finally {
       _setBusy(false);
@@ -273,14 +331,17 @@ class AuthService extends ChangeNotifier {
         );
       }
       final expiresSec = int.tryParse('${body['expiresIn'] ?? '3600'}') ?? 3600;
-      await _saveUser(AuthUser(
-        uid: '${body['localId'] ?? ''}',
-        email: '${body['email'] ?? trimmedEmail}',
-        displayName: trimmedName,
-        idToken: idToken,
-        refreshToken: '${body['refreshToken'] ?? ''}',
-        expiresAtMs: DateTime.now().millisecondsSinceEpoch + expiresSec * 1000,
-      ));
+      await _completeSignIn(
+        AuthUser(
+          uid: '${body['localId'] ?? ''}',
+          email: '${body['email'] ?? trimmedEmail}',
+          displayName: trimmedName,
+          idToken: idToken,
+          refreshToken: '${body['refreshToken'] ?? ''}',
+          expiresAtMs: DateTime.now().millisecondsSinceEpoch + expiresSec * 1000,
+        ),
+        pullCloud: true,
+      );
       return null;
     } finally {
       _setBusy(false);
@@ -373,14 +434,17 @@ class AuthService extends ChangeNotifier {
       );
     }
     final expiresSec = int.tryParse('${body['expiresIn'] ?? '3600'}') ?? 3600;
-    await _saveUser(AuthUser(
-      uid: '${body['localId'] ?? ''}',
-      email: '${body['email'] ?? ''}',
-      displayName: displayName,
-      idToken: idToken,
-      refreshToken: '${body['refreshToken'] ?? ''}',
-      expiresAtMs: DateTime.now().millisecondsSinceEpoch + expiresSec * 1000,
-    ));
+    await _completeSignIn(
+      AuthUser(
+        uid: '${body['localId'] ?? ''}',
+        email: '${body['email'] ?? ''}',
+        displayName: displayName,
+        idToken: idToken,
+        refreshToken: '${body['refreshToken'] ?? ''}',
+        expiresAtMs: DateTime.now().millisecondsSinceEpoch + expiresSec * 1000,
+      ),
+      pullCloud: true,
+    );
     return null;
   }
 
@@ -397,6 +461,17 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    _autoSyncTimer?.cancel();
+    _autoSyncTimer = null;
+    final pending = _pendingRawSync;
+    _pendingRawSync = null;
+    if (isSignedIn && isConfigured) {
+      if (pending != null && pending.isNotEmpty) {
+        await pushCloudBackupRaw(pending, silent: true);
+      } else if (onReadLocalState != null) {
+        await pushCloudBackup(onReadLocalState!(), silent: true);
+      }
+    }
     if (!kIsWeb) await signOutSocial();
     await _saveUser(null);
   }
@@ -418,29 +493,34 @@ class AuthService extends ChangeNotifier {
     if (newId.isEmpty) return false;
     final newRefresh = '${body['refresh_token'] ?? u.refreshToken}';
     final expiresSec = int.tryParse('${body['expires_in'] ?? '3600'}') ?? 3600;
-    await _saveUser(u.copyWith(
-      idToken: newId,
-      refreshToken: newRefresh,
-      expiresAtMs: DateTime.now().millisecondsSinceEpoch + expiresSec * 1000,
-    ));
+    await _saveUser(
+      u.copyWith(
+        idToken: newId,
+        refreshToken: newRefresh,
+        expiresAtMs: DateTime.now().millisecondsSinceEpoch + expiresSec * 1000,
+      ),
+      notify: false,
+    );
     return true;
   }
 
-  String _backupDocUrl(String uid) =>
+  String _backupDocUrl(String uid, [String docId = 'smitrix_backup']) =>
       'https://firestore.googleapis.com/v1/projects/$kFirebaseProjectId'
-      '/databases/(default)/documents/users/$uid/data/smitrix_backup';
+      '/databases/(default)/documents/users/$uid/data/$docId';
 
-  Future<String?> pushCloudBackup(Map<String, dynamic> state) async {
+  Future<String?> pushCloudBackup(Map<String, dynamic> state, {bool silent = false}) =>
+      pushCloudBackupRaw(Store.encode(state), silent: silent);
+
+  Future<String?> pushCloudBackupRaw(String payload, {bool silent = false}) async {
     final u = _user;
     if (u == null || !u.isSignedIn) return 'Sign in to sync with cloud.';
     if (!await refreshTokenIfNeeded()) {
       return 'Session expired. Please sign in again.';
     }
     final active = _user!;
-    _setBusy(true);
+    if (!silent) _setBusy(true);
     try {
       final now = DateTime.now().toUtc();
-      final payload = Store.encode(state);
       final reply = await authHttpRequest(
         'PATCH',
         _backupDocUrl(active.uid),
@@ -452,7 +532,7 @@ class AuthService extends ChangeNotifier {
           'fields': {
             'payload': {'stringValue': payload},
             'updatedAt': {'stringValue': now.toIso8601String()},
-            'appVersion': {'stringValue': '3.0.2'},
+            'appVersion': {'stringValue': '3.0.3'},
           },
         }),
       );
@@ -466,14 +546,14 @@ class AuthService extends ChangeNotifier {
         _prefs ??= await SharedPreferences.getInstance();
         await _prefs?.setString(_lastSyncKey, _lastSyncAt!.toIso8601String());
       } catch (_) {}
-      notifyListeners();
+      if (!silent) notifyListeners();
       return null;
     } finally {
-      _setBusy(false);
+      if (!silent) _setBusy(false);
     }
   }
 
-  Future<({Map<String, dynamic>? data, String? error})> pullCloudBackup() async {
+  Future<({Map<String, dynamic>? data, String? error})> pullCloudBackup({bool silent = false}) async {
     final u = _user;
     if (u == null || !u.isSignedIn) {
       return (data: null, error: 'Sign in to restore from cloud.');
@@ -482,17 +562,36 @@ class AuthService extends ChangeNotifier {
       return (data: null, error: 'Session expired. Please sign in again.');
     }
     final active = _user!;
-    _setBusy(true);
+    if (!silent) _setBusy(true);
     try {
       final reply = await authHttpRequest(
         'GET',
         _backupDocUrl(active.uid),
         headers: {'Authorization': 'Bearer ${active.idToken}'},
       );
-      if (reply.status == 404) {
-        return (data: null, error: null);
-      }
-      if (!reply.ok) {
+      if (reply.ok) {
+        final body = _decodeMap(reply.body);
+        final fields = body['fields'];
+        if (fields is Map) {
+          final payloadField = fields['payload'];
+          final raw = payloadField is Map ? payloadField['stringValue'] as String? : null;
+          if (raw != null && raw.isNotEmpty) {
+            final decoded = Store.decodeState(raw);
+            if (decoded.isNotEmpty) {
+              final updatedField = fields['updatedAt'];
+              final updatedIso = updatedField is Map ? updatedField['stringValue'] as String? : null;
+              if (updatedIso != null) {
+                _lastSyncAt = DateTime.tryParse(updatedIso)?.toLocal() ?? DateTime.now();
+                try {
+                  _prefs ??= await SharedPreferences.getInstance();
+                  await _prefs?.setString(_lastSyncKey, _lastSyncAt!.toIso8601String());
+                } catch (_) {}
+              }
+              return (data: decoded, error: null);
+            }
+          }
+        }
+      } else if (reply.status != 404) {
         return (
           data: null,
           error: reply.status == 0
@@ -500,28 +599,81 @@ class AuthService extends ChangeNotifier {
               : 'Could not read cloud backup (HTTP ${reply.status}).',
         );
       }
-      final body = _decodeMap(reply.body);
-      final fields = body['fields'];
-      if (fields is! Map) return (data: null, error: null);
-      final payloadField = fields['payload'];
-      final raw = payloadField is Map ? payloadField['stringValue'] as String? : null;
-      if (raw == null || raw.isEmpty) return (data: null, error: null);
-      final decoded = Store.decodeState(raw);
-      if (decoded.isEmpty) return (data: null, error: null);
-      final updatedField = fields['updatedAt'];
-      final updatedIso = updatedField is Map ? updatedField['stringValue'] as String? : null;
-      if (updatedIso != null) {
-        _lastSyncAt = DateTime.tryParse(updatedIso)?.toLocal() ?? DateTime.now();
-        try {
-          _prefs ??= await SharedPreferences.getInstance();
-          await _prefs?.setString(_lastSyncKey, _lastSyncAt!.toIso8601String());
-        } catch (_) {}
-        notifyListeners();
+
+      // Fallback: check legacy `users/{uid}/data/state` document if `smitrix_backup` was not found.
+      final legacyReply = await authHttpRequest(
+        'GET',
+        _backupDocUrl(active.uid, 'state'),
+        headers: {'Authorization': 'Bearer ${active.idToken}'},
+      );
+      if (legacyReply.ok) {
+        final lBody = _decodeMap(legacyReply.body);
+        final lFields = lBody['fields'];
+        if (lFields is Map) {
+          final stateField = lFields['stateJson'];
+          final rawState = stateField is Map ? stateField['stringValue'] as String? : null;
+          if (rawState != null && rawState.isNotEmpty) {
+            final converted = convertLegacyStateJson(Store.decodeState(rawState), active);
+            if (converted.isNotEmpty) {
+              return (data: converted, error: null);
+            }
+          }
+        }
       }
-      return (data: decoded, error: null);
+      return (data: null, error: null);
     } finally {
-      _setBusy(false);
+      if (!silent) _setBusy(false);
     }
+  }
+
+  /// Converts a legacy `users/{uid}/data/state` (`stateJson`) object into the FitState backup map.
+  @visibleForTesting
+  static Map<String, dynamic> convertLegacyStateJson(Map<String, dynamic> s, AuthUser user) {
+    if (s.isEmpty) return {};
+    if (s.containsKey('profile') && s['profile'] is Map) return s;
+    final ap = (s['athleteProfile'] as Map?)?.cast<String, dynamic>() ?? const {};
+    String photo = '';
+    final photoUrl = ap['photoURL'] as String? ?? '';
+    if (photoUrl.contains('base64,')) {
+      photo = photoUrl.split('base64,').last;
+    }
+    final bwList = (s['bodyweight'] as List?) ?? const [];
+    double weightKg = 75;
+    if (bwList.isNotEmpty && bwList.last is Map) {
+      final lastW = (bwList.last as Map)['w'] ?? (bwList.last as Map)['kg'];
+      if (lastW is num && lastW > 0) weightKg = lastW.toDouble();
+    } else if (ap['targetWeight'] != null) {
+      weightKg = double.tryParse('${ap['targetWeight']}') ?? 75;
+    }
+    final heightCm = double.tryParse('${ap['height'] ?? 175}') ?? 175;
+    final sex = s['body'] == 'female' ? 'female' : 'male';
+    final goal = (s['weeklyTarget'] as num?)?.toInt() ?? 4;
+    final badge = (s['profileBadge'] as String?) ?? 'gold';
+
+    return {
+      'onboarded': true,
+      'profile': {
+        'name': user.label,
+        'sex': sex,
+        'age': 23,
+        'h': heightCm,
+        'w': weightKg,
+        'act': 1.55,
+        'goal': goal,
+        'badge': badge,
+        if (photo.isNotEmpty) 'photo': photo,
+      },
+      'bodyweight': [
+        for (final b in bwList)
+          if (b is Map && (b['kg'] != null || b['w'] != null))
+            {
+              'd': '${b['d'] ?? DateTime.now().toIso8601String()}'.contains('T')
+                  ? '${b['d']}'
+                  : '${b['d']}T08:00:00.000Z',
+              'kg': ((b['kg'] ?? b['w']) as num).toDouble(),
+            },
+      ],
+    };
   }
 
   static Map<String, dynamic> _decodeMap(String raw) {

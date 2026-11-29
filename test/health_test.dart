@@ -204,7 +204,7 @@ void main() {
       expect(fit.healthWorkoutType(run), 'running');
       expect(fit.healthWorkoutType(walk), 'treadmill');
       expect(fit.healthWorkoutType(LoggedSession(end, 60, const [])), 'strength');
-      expect(HealthState.healthWorkoutId(lift), 'gymmane-${end.millisecondsSinceEpoch}');
+      expect(HealthState.healthWorkoutId(lift), 'smitrix-${end.millisecondsSinceEpoch}');
       expect(HealthState.healthWorkoutId(lift), HealthState.healthWorkoutId(run),
           reason: 'mismo final, mismo registro: al reanudarlo se actualiza en vez de duplicarse');
       expect(fit.healthWorkoutNotes(lift), contains(' · '));

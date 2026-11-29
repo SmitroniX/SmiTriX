@@ -14,10 +14,10 @@ Future<Uint8List> buildReportPdf(RangeReport r, {ReportKind kind = ReportKind.su
 String reportFileStem(RangeReport r, ReportKind kind) {
   final stamp = '${_isoDay(r.from)}_${_isoDay(r.to)}';
   return switch (kind) {
-    ReportKind.summary => 'gymmane-report-$stamp',
-    ReportKind.training => 'gymmane-training-$stamp',
-    ReportKind.nutrition => 'gymmane-nutrition-$stamp',
-    ReportKind.full => 'gymmane-full-report-$stamp',
+    ReportKind.summary => 'smitrix-report-$stamp',
+    ReportKind.training => 'smitrix-training-$stamp',
+    ReportKind.nutrition => 'smitrix-nutrition-$stamp',
+    ReportKind.full => 'smitrix-full-report-$stamp',
   };
 }
 
@@ -29,7 +29,7 @@ Future<void> shareReport(RangeReport r,
       if (pdf) ShareItem('${reportFileStem(r, kind)}.pdf', await buildReportPdf(r, kind: kind), mime: 'application/pdf'),
       for (final section in csv)
         ShareItem(
-          'gymmane-${section == ReportSection.weighIns ? 'weigh-ins' : section.name}-$stamp.csv',
+          'smitrix-${section == ReportSection.weighIns ? 'weigh-ins' : section.name}-$stamp.csv',
           utf8Bytes(fit.reportSectionCsv(r, section)),
           mime: 'text/csv',
         ),

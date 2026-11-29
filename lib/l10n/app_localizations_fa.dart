@@ -1406,7 +1406,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get importHint =>
-      'یک بکاپ .zip (یا .json قدیمی‌تر) خروجی‌گرفته از Gymo را انتخاب کن. این کار داده‌های فعلی‌ات را جایگزین می‌کند، با رسانه‌ها.';
+      'یک بکاپ .zip (یا .json قدیمی‌تر) خروجی‌گرفته از SmiTriX را انتخاب کن. این کار داده‌های فعلی‌ات را جایگزین می‌کند، با رسانه‌ها.';
 
   @override
   String get import => 'وارد کردن';
@@ -1458,7 +1458,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get aboutGymmane => 'درباره Gymo';
+  String get aboutGymmane => 'درباره SmiTriX';
 
   @override
   String get yourProfile => 'پروفایل تو';
@@ -2221,7 +2221,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiIntro =>
-      'Gymo هرگز با AI حرف نمی‌زند. فهرست حرکاتت را بیرون می‌بری، در هر دستیار که داری پیست می‌کنی، و جوابش را برمی‌گردانی. چیزی خودبه‌خود از گوشی خارج نمی‌شود.';
+      'SmiTriX هرگز با AI حرف نمی‌زند. فهرست حرکاتت را بیرون می‌بری، در هر دستیار که داری پیست می‌کنی، و جوابش را برمی‌گردانی. چیزی خودبه‌خود از گوشی خارج نمی‌شود.';
 
   @override
   String aiMissing(int n) {
@@ -2247,7 +2247,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get awardFirstStepName => 'اولین قدم';
 
   @override
-  String get awardFirstStepLine => 'به Gymo خوش آمدی. این یکی مهمان ماست.';
+  String get awardFirstStepLine => 'به SmiTriX خوش آمدی. این یکی مهمان ماست.';
 
   @override
   String get awardFirstWorkoutName => 'اولین تمرین';
@@ -2846,14 +2846,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String shareMessage(String name) {
-    return '$name، فایل را با Gymo باز کن تا اضافه‌اش کند.';
+    return '$name، فایل را با SmiTriX باز کن تا اضافه‌اش کند.';
   }
 
   @override
   String get importRoutines => 'وارد کردن روتین‌ها';
 
   @override
-  String get importPasteHint => 'اینجا یک روتین پیست کن: یکی که از Gymo اشتراک شده، جواب AI، JSON یا CSV.';
+  String get importPasteHint => 'اینجا یک روتین پیست کن: یکی که از SmiTriX اشتراک شده، جواب AI، JSON یا CSV.';
 
   @override
   String get pasteAction => 'پیست';
@@ -2885,10 +2885,10 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get nothingToImport => 'اینجا چیزی نیست که Gymo بتواند وارد کند';
+  String get nothingToImport => 'اینجا چیزی نیست که SmiTriX بتواند وارد کند';
 
   @override
-  String get aiStepCopy => 'درخواست را کپی کن. فهرست حرکاتت و فرمتی که Gymo می‌خواند را همراه دارد.';
+  String get aiStepCopy => 'درخواست را کپی کن. فهرست حرکاتت و فرمتی که SmiTriX می‌خواند را همراه دارد.';
 
   @override
   String get aiStepAsk => 'آن را در هر AI پیست کن و بگو چه می‌خواهی: روز در هفته، هدف، چند هفته.';
@@ -3037,7 +3037,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get shareIntroBody =>
-      'برای پارتنر، دوست یا خانواده‌ات بفرست. یک فایل کوچک می‌گیرند که در Gymo باز می‌شود و با یک ضربه اضافه‌اش می‌کند، با ست‌ها و وزن‌ها.';
+      'برای پارتنر، دوست یا خانواده‌ات بفرست. یک فایل کوچک می‌گیرند که در SmiTriX باز می‌شود و با یک ضربه اضافه‌اش می‌کند، با ست‌ها و وزن‌ها.';
 
   @override
   String get removedFromRoutine => 'از روتین حذف شد';

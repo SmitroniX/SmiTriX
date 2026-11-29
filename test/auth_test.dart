@@ -85,6 +85,39 @@ void main() {
       await AuthService.instance.signOut();
       expect(AuthService.instance.requiresLogin, isTrue);
     });
+
+    test('converts legacy stateJson into FitState backup with profile and bodyweight', () {
+      const user = AuthUser(
+        uid: 'u1',
+        email: 'jogdandasmit@gmail.com',
+        displayName: 'Asmit Jogdand',
+        idToken: 'tok',
+        refreshToken: 'ref',
+        expiresAtMs: 9999999999999,
+      );
+      final converted = AuthService.convertLegacyStateJson({
+        'body': 'male',
+        'weeklyTarget': 5,
+        'profileBadge': 'gold',
+        'athleteProfile': {
+          'height': 192,
+          'targetWeight': 97,
+          'photoURL': 'data:image/jpeg;base64,ABCD',
+        },
+        'bodyweight': [
+          {'d': '2026-11-24', 'w': 96.3},
+        ],
+      }, user);
+      expect(converted['onboarded'], isTrue);
+      final profile = converted['profile'] as Map<String, dynamic>;
+      expect(profile['name'], 'Asmit Jogdand');
+      expect(profile['h'], 192.0);
+      expect(profile['w'], 96.3);
+      expect(profile['goal'], 5);
+      expect(profile['badge'], 'gold');
+      expect(profile['photo'], 'ABCD');
+      expect((converted['bodyweight'] as List).length, 1);
+    });
   });
 
   group('LoginScreen widget', () {

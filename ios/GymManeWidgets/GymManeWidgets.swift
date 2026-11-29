@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-private let appGroup = "group.com.gymmane.app"
+private let appGroup = "group.com.smitrix.app"
 private let darkKey = "widget_dark"
 private let themeKey = "widget_theme"
 
@@ -232,7 +232,7 @@ struct EmptyState: View {
 
   var body: some View {
     VStack(spacing: 6) {
-      Text("GYMMANE")
+      Text("SMITRIX")
         .font(.system(size: 13, weight: .semibold))
         .kerning(2)
         .foregroundColor(Palette.text(dark))

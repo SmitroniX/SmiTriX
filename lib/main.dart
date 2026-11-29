@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app/gymmane_app.dart';
+import 'models/profile.dart';
 import 'models/workout.dart';
 import 'services/alarm_store.dart';
 import 'services/auth_service.dart';
@@ -42,13 +43,18 @@ Future<void> main() async {
   await initializeDateFormatting();
   await Store.instance.init();
   await AuthService.instance.init();
+  _wireCloudSync();
   await MediaStore.init();
   await AlarmStore.init();
   await RestAlarm.instance.init();
   GraphicsMode.load();
   AppIcon.load();
   fit.loadFromStore();
-  if (kIsWeb) _seedWebDemoIfEmpty();
+  if (kIsWeb) {
+    _seedWebDemoIfEmpty();
+  } else if (AuthService.instance.isSignedIn) {
+    unawaited(_restoreCloudIfLocalEmpty());
+  }
   NfcTags.load();
   fit.syncPhotoReminder();
   fit.syncMeasureReminder();
@@ -84,6 +90,38 @@ void _sessionSideEffects() {
   if (!_onWatch) LiveWorkout.sync();
   final live = fit.isSessionActive && fit.session?.manual == false;
   ScreenAwake.keepOn(fit.keepScreenOn && live);
+}
+
+void _wireCloudSync() {
+  final auth = AuthService.instance;
+  auth.onReadLocalState = fit.toJson;
+  auth.onApplyCloudState = (cloudData, user) {
+    if (cloudData != null && cloudData.isNotEmpty) {
+      fit.applyBackup(cloudData);
+      if (!fit.onboarded) fit.onboarded = true;
+    }
+    final name = user.displayName.trim();
+    if (name.isNotEmpty &&
+        (fit.profile.name.trim().isEmpty ||
+            (cloudData == null && fit.profile.name == kDefaultName))) {
+      fit.profile.name = name;
+    }
+    fit.persistNow();
+  };
+  Store.instance.onLocalSaved = auth.scheduleAutoSyncRaw;
+}
+
+Future<void> _restoreCloudIfLocalEmpty() async {
+  final auth = AuthService.instance;
+  final u = auth.user;
+  if (u == null || !auth.isSignedIn) return;
+  final needsRestore = !fit.onboarded ||
+      (fit.sessions.isEmpty && fit.routines.isEmpty && fit.profile.photo.isEmpty);
+  if (!needsRestore) return;
+  final pulled = await auth.pullCloudBackup(silent: true);
+  if (pulled.data != null && pulled.data!.isNotEmpty) {
+    auth.onApplyCloudState?.call(pulled.data, u);
+  }
 }
 
 void _seedWebDemoIfEmpty() {

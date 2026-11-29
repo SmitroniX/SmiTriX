@@ -72,8 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
       });
       return;
     }
-    await _afterSignIn(pullBackup: !_register);
-    if (mounted) setState(() => _submitting = false);
+    setState(() => _submitting = false);
   }
 
   Future<void> _social(Future<String?> Function() run) async {
@@ -87,24 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (err != null) {
       HapticFeedback.heavyImpact();
       setState(() => _error = err);
-      return;
     }
-    await _afterSignIn(pullBackup: true);
-  }
-
-  Future<void> _afterSignIn({required bool pullBackup}) async {
-    final auth = AuthService.instance;
-    final user = auth.user;
-    if (user == null) return;
-    if (user.displayName.trim().isNotEmpty &&
-        (fit.profile.name == kDefaultName || fit.profile.name.trim().isEmpty)) {
-      fit.updateProfile(name: user.displayName.trim());
-    }
-    if (pullBackup) {
-      final pulled = await auth.pullCloudBackup();
-      if (pulled.data != null && pulled.data!.isNotEmpty) fit.applyBackup(pulled.data!);
-    }
-    fit.persistNow();
   }
 
   Future<void> _continueOffline() async {

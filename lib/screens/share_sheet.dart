@@ -61,7 +61,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       if (data == null) return;
 
       if (!mounted) return;
-      await shareFile('gymmane-${_kind.name}.png', data.buffer.asUint8List(), mime: 'image/png', subject: 'SmiTriX');
+      await shareFile('smitrix-${_kind.name}.png', data.buffer.asUint8List(), mime: 'image/png', subject: 'SmiTriX');
     } catch (_) {
       if (mounted) {
         showNotchToast(context, t.shareFailed, icon: PhosphorIconsFill.warningCircle, accent: context.gc.warn);

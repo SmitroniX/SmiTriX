@@ -19,7 +19,7 @@ import io.flutter.plugin.common.MethodChannel
 
 object NfcBridge {
     const val CHANNEL = "gymmane/nfc"
-    private const val SCHEME = "gymmane"
+    private const val SCHEME = "smitrix"
     private const val HOST = "today"
     private const val ALIAS = "com.smitrix.app.NfcToday"
     private var channel: MethodChannel? = null

@@ -6,7 +6,7 @@
 "widget_body_desc" = "Les muscles travaillés ces 7 derniers jours.";
 "widget_today_name" = "Aujourd’hui";
 "widget_today_desc" = "Si la séance du jour est faite ou non.";
-"widget_open_app" = "Ouvre GymMane une fois pour remplir ce widget";
+"widget_open_app" = "Ouvre SmiTriX une fois pour remplir ce widget";
 "widget_week_name" = "Cette semaine";
 "widget_week_desc" = "Les jours où tu t’es entraîné cette semaine et ton objectif hebdomadaire.";
 "widget_water_name" = "Eau";

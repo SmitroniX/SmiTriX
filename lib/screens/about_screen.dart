@@ -11,12 +11,11 @@ import '../theme/app_theme.dart';
 import '../widgets/entrance.dart';
 import '../widgets/ui_kit.dart';
 
-const kAppVersion = '3.0.2';
+const kAppVersion = '3.0.3';
 const _kAuthor = 'Asmit Jogdand (SmitroniX)';
 const _kAuthorUrl = 'https://github.com/SmitroniX';
 const _kRepoUrl = 'https://github.com/SmitroniX/SmiTriX';
 const _kSupportUrl = 'https://buymeacoffee.com/asmit_jogdand';
-const _kUpstreamUrl = 'https://github.com/InlitX/GymMane';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key, this.embedded = false});
@@ -214,7 +213,6 @@ class AboutScreen extends StatelessWidget {
       (PhosphorIconsFill.heart, t.madeWithLoveBy, _kAuthor, _kAuthorUrl, gc.accent),
       (PhosphorIconsRegular.githubLogo, t.sourceCode, 'SmitroniX/SmiTriX', _kRepoUrl, null),
       (PhosphorIconsRegular.coffee, t.buyCoffee, 'buymeacoffee.com/asmit_jogdand', _kSupportUrl, null),
-      (PhosphorIconsRegular.gitBranch, 'BASED ON', 'GymMane by InlitX (GPL-3.0)', _kUpstreamUrl, null),
     ];
     return Container(
       clipBehavior: Clip.antiAlias,
