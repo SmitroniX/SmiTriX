@@ -25,12 +25,28 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: 'gradle'
 
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.41.9'
           channel: stable
           cache: true
+
+      - name: Configure Gradle Maven Central mirror (prevent HTTP 429)
+        run: |
+          python3 -c '
+          import glob, pathlib
+          mirror = """repositories {
+                  google()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }"""
+          for p in glob.glob("$FLUTTER_ROOT/packages/flutter_tools/gradle/**/*.gradle*", recursive=True):
+              f = pathlib.Path(p)
+              s = f.read_text(encoding="utf-8")
+              if "repositories {" in s:
+                  f.write_text(s.replace("repositories {", mirror), encoding="utf-8")
+                  print("Patched", p)
+          '
 
       - name: Configure Android signing keystore
         env:
